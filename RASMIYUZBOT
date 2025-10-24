@@ -1,0 +1,1026 @@
+import asyncio
+import json
+import pytz
+from datetime import datetime
+from aiogram import Bot, Dispatcher, types
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from random import choice
+
+# 🔹 BOT TOKEN
+BOT_TOKEN = "8452830427:AAE3KBk3pEp7Wblw-JXIacjvAmbcnPp9CZY"  # <<== Shu joyga tokeningni qo'y
+
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher(bot)
+
+# 🔹 Toshkent vaqti
+TASHKENT = pytz.timezone("Asia/Tashkent")
+
+# 🔹 JSON fayl
+DATA_FILE = "user_data.json"
+
+# 🔹 So‘zlar bazasi
+lessons = {
+    "english": {
+        "A1": [
+            {"word": "Hello", "translation": "Salom"},
+            {"word": "Thank you", "translation": "Rahmat"},
+            {"word": "Good morning", "translation": "Xayrli tong"},
+{"word": "Good evening", "translation": "Xayrli kech"},
+{"word": "Good night", "translation": "Xayrli tun"},
+{"word": "Excuse me", "translation": "Kechirasiz"},
+{"word": "Sorry", "translation": "Uzr"},
+{"word": "What is your name?", "translation": "Ismingiz nima?"},
+{"word": "My name is...", "translation": "Mening ismim..."},
+{"word": "Where are you from?", "translation": "Qayerdansiz?"},
+{"word": "I am from Uzbekistan", "translation": "Men O‘zbekistondanman"},
+{"word": "How old are you?", "translation": "Yoshingiz nechada?"},
+{"word": "I am 20 years old", "translation": "Men 20 yoshdaman"},
+{"word": "Nice to meet you", "translation": "Tanishganimdan xursandman"},
+{"word": "Goodbye", "translation": "Xayr"},
+{"word": "See you", "translation": "Ko‘rishguncha"},
+{"word": "See you tomorrow", "translation": "Ertaga ko‘rishamiz"},
+{"word": "Good luck", "translation": "Omad"},
+{"word": "Congratulations", "translation": "Tabriklayman"},
+{"word": "Welcome", "translation": "Xush kelibsiz"},
+{"word": "Have a nice day", "translation": "Kuningiz hayrli o‘tsin"},
+{"word": "How much is this?", "translation": "Bu qancha turadi?"},
+{"word": "What is this?", "translation": "Bu nima?"},
+{"word": "Where is the toilet?", "translation": "Hojatxona qayerda?"},
+{"word": "I don’t understand", "translation": "Tushunmayapman"},
+{"word": "Please repeat", "translation": "Iltimos, takrorlang"},
+{"word": "Can you speak slowly?", "translation": "Sekinroq gapira olasizmi?"},
+{"word": "What time is it?", "translation": "Soat nechchi?"},
+{"word": "It is 3 o’clock", "translation": "Soat uch"},
+{"word": "Today is Monday", "translation": "Bugun dushanba"},
+{"word": "Yesterday was Sunday", "translation": "Kecha yakshanba edi"},
+{"word": "Tomorrow is Tuesday", "translation": "Ertaga seshanba"},
+{"word": "I am hungry", "translation": "Men ochman"},
+{"word": "I am thirsty", "translation": "Men chanqadim"},
+{"word": "I am tired", "translation": "Men charchadim"},
+{"word": "I am happy", "translation": "Men baxtliman"},
+{"word": "I am sad", "translation": "Men xafaman"},
+{"word": "I like it", "translation": "Menga yoqadi"},
+{"word": "I don’t like it", "translation": "Menga yoqmaydi"},
+{"word": "This is my family", "translation": "Bu mening oilam"},
+{"word": "I have a brother", "translation": "Mening ukam bor"},
+{"word": "I have a sister", "translation": "Mening opam bor"},
+{"word": "This is my mother", "translation": "Bu mening onam"},
+{"word": "This is my father", "translation": "Bu mening otam"},
+{"word": "Where do you live?", "translation": "Qayerda yashaysiz?"},
+{"word": "I live in Tashkent", "translation": "Men Toshkentda yashayman"},
+{"word": "I am a student", "translation": "Men talabayman"},
+{"word": "I am a teacher", "translation": "Men o‘qituvchiman"},
+{"word": "What do you do?", "translation": "Siz nima ish qilasiz?"},
+{"word": "I work in a shop", "translation": "Men do‘konda ishlayman"},
+{"word": "I like music", "translation": "Menga musiqa yoqadi"},
+{"word": "I like football", "translation": "Menga futbol yoqadi"},
+{"word": "What do you like?", "translation": "Sizga nima yoqadi?"},
+{"word": "It is hot today", "translation": "Bugun issiq"},
+{"word": "It is cold today", "translation": "Bugun sovuq"},
+{"word": "It is raining", "translation": "Yomg‘ir yog‘ayapti"},
+{"word": "It is snowing", "translation": "Qor yog‘ayapti"},
+{"word": "I am at home", "translation": "Men uyda"},
+{"word": "I am at school", "translation": "Men maktabdaman"},
+{"word": "I am at work", "translation": "Men ishda"},
+{"word": "Let’s go", "translation": "Ketdik"},
+{"word": "Be careful", "translation": "Ehtiyot bo‘ling"},
+{"word": "Don’t worry", "translation": "Xavotir olmang"},
+{"word": "See you soon", "translation": "Yaqinda ko‘rishamiz"},
+{"word": "Take care", "translation": "O‘zingizni ehtiyot qiling"},
+            {"word": "Please", "translation": "Iltimos"},
+            {"word": "Sorry", "translation": "Kechirasiz"},
+        ],
+        "A2": [
+            {"word": "Sometimes", "translation": "Ba'zan"},
+            {"word": "Together", "translation": "Birgalikda"},
+            {"word": "Because", "translation": "Chunki"},
+            {"word": "Important", "translation": "Muhim"},
+            {"word": "Always", "translation": "Har doim"},
+{"word": "Usually", "translation": "Odatda"},
+{"word": "Sometimes", "translation": "Ba'zan"},
+{"word": "Never", "translation": "Hech qachon"},
+{"word": "Early", "translation": "Ertalabroq"},
+{"word": "Late", "translation": "Kech"},
+{"word": "Together", "translation": "Birgalikda"},
+{"word": "Alone", "translation": "Yolg‘iz"},
+{"word": "Because", "translation": "Chunki"},
+{"word": "Before", "translation": "Oldin"},
+{"word": "After", "translation": "Keyin"},
+{"word": "Next", "translation": "Keyingi"},
+{"word": "Last", "translation": "Oxirgi"},
+{"word": "Important", "translation": "Muhim"},
+{"word": "Interesting", "translation": "Qiziqarli"},
+{"word": "Boring", "translation": "Zerikarli"},
+{"word": "Difficult", "translation": "Qiyin"},
+{"word": "Easy", "translation": "Oson"},
+{"word": "Expensive", "translation": "Qimmat"},
+{"word": "Cheap", "translation": "Arzon"},
+{"word": "Healthy", "translation": "Sog‘lom"},
+{"word": "Delicious", "translation": "Mazali"},
+{"word": "Beautiful", "translation": "Chiroyli"},
+{"word": "Tired", "translation": "Charchagan"},
+{"word": "Excited", "translation": "Hayajonlangan"},
+{"word": "Worried", "translation": "Xavotirlangan"},
+{"word": "Hungry", "translation": "Och"},
+{"word": "Thirsty", "translation": "Chanqagan"},
+{"word": "Cold", "translation": "Sovuq"},
+{"word": "Hot", "translation": "Issiq"},
+{"word": "Clean", "translation": "Toza"},
+{"word": "Dirty", "translation": "Kir"},
+{"word": "Slow", "translation": "Sekin"},
+{"word": "Fast", "translation": "Tez"},
+{"word": "Tall", "translation": "Baland"},
+{"word": "Short", "translation": "Past / kalta"},
+{"word": "Thin", "translation": "Ozgin"},
+{"word": "Fat", "translation": "Semiz"},
+{"word": "Friendly", "translation": "Do‘stona"},
+{"word": "Kind", "translation": "Mehribon"},
+{"word": "Funny", "translation": "Kulgili"},
+{"word": "Serious", "translation": "Jiddiy"},
+{"word": "Happy", "translation": "Baxtli"},
+{"word": "Sad", "translation": "Xafa"},
+{"word": "Busy", "translation": "Band"},
+{"word": "Free", "translation": "Bo‘sh"},
+{"word": "Same", "translation": "Bir xil"},
+{"word": "Different", "translation": "Boshqa / farqli"},
+{"word": "Together with friends", "translation": "Do‘stlar bilan birga"},
+{"word": "Travel", "translation": "Sayohat qilmoq"},
+{"word": "Visit", "translation": "Tashrif buyurmoq"},
+{"word": "Buy", "translation": "Sotib olmoq"},
+{"word": "Sell", "translation": "Sotmoq"},
+{"word": "Watch TV", "translation": "Televizor ko‘rmoq"},
+{"word": "Listen to music", "translation": "Musiqa tinglamoq"},
+{"word": "Go shopping", "translation": "Xarid qilmoq"},
+{"word": "Do homework", "translation": "Uy vazifasini bajarmoq"},
+{"word": "Go to bed", "translation": "Uxlashga yotmoq"},
+{"word": "Get up", "translation": "Uyg‘onmoq"},
+{"word": "Take a shower", "translation": "Dush qabul qilmoq"},
+{"word": "Have breakfast", "translation": "Nonushta qilmoq"},
+{"word": "Have lunch", "translation": "Tushlik qilmoq"},
+{"word": "Have dinner", "translation": "Kechki ovqat qilmoq"},
+{"word": "Go to work", "translation": "Ishga bormoq"},
+{"word": "Go home", "translation": "Uyga bormoq"},
+{"word": "Go to school", "translation": "Maktabga bormoq"},
+{"word": "Speak English", "translation": "Inglizcha gaplashmoq"},
+{"word": "Learn new words", "translation": "Yangi so‘zlarni o‘rganmoq"},
+{"word": "Study hard", "translation": "Jiddiy o‘qimoq"},
+{"word": "Read a book", "translation": "Kitob o‘qimoq"},
+{"word": "Write a letter", "translation": "Xat yozmoq"},
+{"word": "Play football", "translation": "Futbol o‘ynamoq"},
+{"word": "Play the guitar", "translation": "Gitara chalmoq"},
+{"word": "Go swimming", "translation": "Suvda suzmoq"},
+{"word": "Go out", "translation": "Tashqariga chiqmoq"},
+{"word": "Stay at home", "translation": "Uyda qolmoq"},
+{"word": "Take a photo", "translation": "Rasmga olmoq"},
+{"word": "Wait for a bus", "translation": "Avtobus kutmoq"},
+{"word": "Meet friends", "translation": "Do‘stlar bilan uchrashmoq"},
+{"word": "Have fun", "translation": "Zerikmay o‘ynab dam olmoq"},
+{"word": "Go to the cinema", "translation": "Kinoga bormoq"},
+{"word": "Go to the park", "translation": "Bog‘ga bormoq"},
+{"word": "Go to the restaurant", "translation": "Restoranga bormoq"},
+{"word": "Go to the gym", "translation": "Sport zaliga bormoq"},
+{"word": "Go to the hospital", "translation": "Kasalxonaga bormoq"},
+{"word": "Go by bus", "translation": "Avtobusda bormoq"},
+{"word": "Go by car", "translation": "Mashina bilan bormoq"},
+{"word": "Go on foot", "translation": "Piyoda bormoq"},
+{"word": "Have a good time", "translation": "Yaxshi vaqt o‘tkazmoq"},
+            {"word": "Travel", "translation": "Sayohat qilmoq"},
+        ],
+        "B1": [
+            {"word": "Improve", "translation": "Yaxshilamoq"},
+            {"word": "Experience", "translation": "Tajriba"},
+            {"word": "Opportunity", "translation": "Imkoniyat"},
+            {"word": "Challenge", "translation": "Qiyinchilik"},
+             {"word": "Improve", "translation": "Yaxshilamoq"},
+{"word": "Experience", "translation": "Tajriba"},
+{"word": "Opportunity", "translation": "Imkoniyat"},
+{"word": "Challenge", "translation": "Qiyinchilik"},
+{"word": "Goal", "translation": "Maqsad"},
+{"word": "Success", "translation": "Muvaffaqiyat"},
+{"word": "Failure", "translation": "Muvaffaqiyatsizlik"},
+{"word": "Choice", "translation": "Tanlov"},
+{"word": "Decision", "translation": "Qaror"},
+{"word": "Plan", "translation": "Reja"},
+{"word": "Advice", "translation": "Maslaxat"},
+{"word": "Information", "translation": "Ma’lumot"},
+{"word": "Reason", "translation": "Sabab"},
+{"word": "Situation", "translation": "Vaziyat"},
+{"word": "Problem", "translation": "Muammo"},
+{"word": "Solution", "translation": "Yechim"},
+{"word": "Result", "translation": "Natija"},
+{"word": "Effort", "translation": "Harakat"},
+{"word": "Responsibility", "translation": "Mas’uliyat"},
+{"word": "Confidence", "translation": "Ishonch"},
+{"word": "Behavior", "translation": "Xulq-atvor"},
+{"word": "Communication", "translation": "Muloqot"},
+{"word": "Environment", "translation": "Atrof-muhit"},
+{"word": "Society", "translation": "Jamiyat"},
+{"word": "Culture", "translation": "Madaniyat"},
+{"word": "Education", "translation": "Ta’lim"},
+{"word": "Knowledge", "translation": "Bilim"},
+{"word": "Subject", "translation": "Fan"},
+{"word": "Exam", "translation": "Imtihon"},
+{"word": "Mark", "translation": "Baholamoq / baho"},
+{"word": "Graduate", "translation": "Bitirmoq"},
+{"word": "Employ", "translation": "Ishga olmoq"},
+{"word": "Employee", "translation": "Xodim"},
+{"word": "Employer", "translation": "Ish beruvchi"},
+{"word": "Career", "translation": "Kasbiy yo‘l"},
+{"word": "Job interview", "translation": "Ish suhbati"},
+{"word": "Workplace", "translation": "Ish joyi"},
+{"word": "Salary", "translation": "Ish haqi"},
+{"word": "Colleague", "translation": "Hamkasb"},
+{"word": "Customer", "translation": "Mijoz"},
+{"word": "Service", "translation": "Xizmat"},
+{"word": "Product", "translation": "Mahsulot"},
+{"word": "Company", "translation": "Kompaniya"},
+{"word": "Advertisement", "translation": "Reklama"},
+{"word": "Business", "translation": "Biznes"},
+{"word": "Market", "translation": "Bozor"},
+{"word": "Economy", "translation": "Iqtisodiyot"},
+{"word": "Health", "translation": "Sog‘liq"},
+{"word": "Medicine", "translation": "Dori / tibbiyot"},
+{"word": "Doctor", "translation": "Shifokor"},
+{"word": "Nurse", "translation": "Hamshira"},
+{"word": "Patient", "translation": "Bemor"},
+{"word": "Pain", "translation": "Og‘riq"},
+{"word": "Exercise", "translation": "Mashq qilmoq"},
+{"word": "Diet", "translation": "Dieta"},
+{"word": "Sport", "translation": "Sport"},
+{"word": "Weather", "translation": "Ob-havo"},
+{"word": "Temperature", "translation": "Harorat"},
+{"word": "Climate", "translation": "Iqlim"},
+{"word": "Rainy", "translation": "Yomg‘irli"},
+{"word": "Sunny", "translation": "Quyoshli"},
+{"word": "Windy", "translation": "Shamolli"},
+{"word": "Storm", "translation": "Bo‘ron"},
+{"word": "Flood", "translation": "Suv toshqini"},
+{"word": "Earthquake", "translation": "Zilzila"},
+{"word": "Journey", "translation": "Sayohat"},
+{"word": "Trip", "translation": "Safar"},
+{"word": "Flight", "translation": "Parvoz"},
+{"word": "Airport", "translation": "Aeroport"},
+{"word": "Ticket", "translation": "Chipta"},
+{"word": "Passport", "translation": "Pasport"},
+{"word": "Luggage", "translation": "Yuk"},
+{"word": "Hotel", "translation": "Mehmonxona"},
+{"word": "Reservation", "translation": "Buyurtma / band qilish"},
+{"word": "Restaurant", "translation": "Restoran"},
+{"word": "Menu", "translation": "Menyu"},
+{"word": "Order", "translation": "Buyurtma bermoq"},
+{"word": "Bill", "translation": "Hisob / chek"},
+{"word": "Delicious", "translation": "Mazali"},
+{"word": "Boring", "translation": "Zerikarli"},
+{"word": "Exciting", "translation": "Hayajonli"},
+{"word": "Relax", "translation": "Dam olmoq"},
+{"word": "Enjoy", "translation": "Zavqlanmoq"},
+{"word": "Spend time", "translation": "Vaqt o‘tkazmoq"},
+{"word": "Save money", "translation": "Pulni tejamoq"},
+{"word": "Borrow", "translation": "Qarz olmoq"},
+{"word": "Lend", "translation": "Qarz bermoq"},
+{"word": "Pay", "translation": "To‘lamoq"},
+{"word": "Cost", "translation": "Narx / turmoq"},
+{"word": "Rich", "translation": "Boy"},
+{"word": "Poor", "translation": "Kambag‘al"},
+{"word": "Dangerous", "translation": "Xavfli"},
+{"word": "Safe", "translation": "Xavfsiz"},
+{"word": "Modern", "translation": "Zamonaviy"},
+{"word": "Traditional", "translation": "An’anaviy"},
+{"word": "Local", "translation": "Mahalliy"},
+{"word": "Foreign", "translation": "Chet elga oid"},
+{"word": "Polite", "translation": "Odobli"},
+{"word": "Rude", "translation": "Qo‘pol"},
+{"word": "Honest", "translation": "Halol"},
+{"word": "Brave", "translation": "Jasur"},
+{"word": "Lazy", "translation": "Dangasa"},
+{"word": "Clever", "translation": "Aqlli"},
+{"word": "Stupid", "translation": "Ahmoq"},
+{"word": "Friendly", "translation": "Do‘stona"},
+{"word": "Jealous", "translation": "Hasadgo‘y"},
+{"word": "Confident", "translation": "Ishonchli"},
+{"word": "Patient", "translation": "Sabrli"},
+{"word": "Hard-working", "translation": "Mehnatkash"},
+            {"word": "Goal", "translation": "Maqsad"},
+        ],
+        "B2": [
+            {"word": "Achievement", "translation": "Yutuq"},
+            {"word": "Motivation", "translation": "Rag‘bat"},
+            {"word": "Responsibility", "translation": "Mas’uliyat"},
+            {"word": "Confidence", "translation": "Ishonch"},
+             {"word": "Achievement", "translation": "Yutuq"},
+{"word": "Ambition", "translation": "Orzu / intilish"},
+{"word": "Attitude", "translation": "Munosa bat"},
+{"word": "Awareness", "translation": "Xabardorlik"},
+{"word": "Benefit", "translation": "Foyda"},
+{"word": "Consequences", "translation": "Oqibatlar"},
+{"word": "Consider", "translation": "O‘ylab ko‘rmoq"},
+{"word": "Convince", "translation": "Ishontirmoq"},
+{"word": "Cooperate", "translation": "Hamkorlik qilmoq"},
+{"word": "Demand", "translation": "Talab / so‘ramoq"},
+{"word": "Depend on", "translation": "Bog‘liq bo‘lmoq"},
+{"word": "Determine", "translation": "Aniqlamoq / belgilamoq"},
+{"word": "Develop", "translation": "Rivojlantirmoq"},
+{"word": "Effective", "translation": "Samarali"},
+{"word": "Efficient", "translation": "Tejamkor / unumli"},
+{"word": "Essential", "translation": "Muhim / zarur"},
+{"word": "Evidence", "translation": "Dalil"},
+{"word": "Expect", "translation": "Kutilmoq"},
+{"word": "Familiar", "translation": "Tanish"},
+{"word": "Flexible", "translation": "Moslashuvchan"},
+{"word": "Focus", "translation": "E’tibor qaratmoq"},
+{"word": "Force", "translation": "Majbur qilmoq / kuch"},
+{"word": "Formal", "translation": "Rasmiy"},
+{"word": "Function", "translation": "Funktsiya / vazifa"},
+{"word": "Identify", "translation": "Aniqlamoq / tanimoq"},
+{"word": "Ignore", "translation": "E’tibor bermaslik"},
+{"word": "Impact", "translation": "Ta’sir"},
+{"word": "Increase", "translation": "Ko‘paymoq / oshmoq"},
+{"word": "Influence", "translation": "Ta’sir ko‘rsatmoq"},
+{"word": "Inspire", "translation": "Ilhomlantirmoq"},
+{"word": "Issue", "translation": "Muammo / masala"},
+{"word": "Maintain", "translation": "Saqlab qolmoq"},
+{"word": "Manage", "translation": "Boshqarmoq"},
+{"word": "Mental", "translation": "Aqliy"},
+{"word": "Method", "translation": "Usul"},
+{"word": "Obvious", "translation": "Aniq / ravshan"},
+{"word": "Opinion", "translation": "Fikr"},
+{"word": "Organize", "translation": "Tashkil qilmoq"},
+{"word": "Participate", "translation": "Ishtirok etmoq"},
+{"word": "Particularly", "translation": "Ayniqsa"},
+{"word": "Performance", "translation": "Natija / ijro"},
+{"word": "Positive", "translation": "Ijobiy"},
+{"word": "Potential", "translation": "Salohiyat / imkoniyat"},
+{"word": "Predict", "translation": "Oldindan aytmoq"},
+{"word": "Prevent", "translation": "Oldini olmoq"},
+{"word": "Provide", "translation": "Ta’minlamoq"},
+{"word": "Purchase", "translation": "Sotib olmoq"},
+{"word": "Quality", "translation": "Sifat"},
+{"word": "Quantity", "translation": "Miqdor"},
+{"word": "Range", "translation": "Oraliq / diapazon"},
+{"word": "Recommend", "translation": "Tavsiya qilmoq"},
+{"word": "Reduce", "translation": "Kamaytirmoq"},
+{"word": "Reflect", "translation": "Aks ettirmoq / o‘ylantirmoq"},
+{"word": "Refuse", "translation": "Rad etmoq"},
+{"word": "Reliable", "translation": "Ishonchli"},
+{"word": "Require", "translation": "Talab qilmoq"},
+{"word": "Research", "translation": "Tadqiqot"},
+{"word": "Resource", "translation": "Resurs / manba"},
+{"word": "Respect", "translation": "Hurmat"},
+{"word": "Responsibility", "translation": "Mas’uliyat"},
+{"word": "Risk", "translation": "Xavf / tavakkal"},
+{"word": "Situation", "translation": "Vaziyat"},
+{"word": "Skill", "translation": "Ko‘nikma"},
+{"word": "Solve", "translation": "Hal qilmoq"},
+{"word": "Strength", "translation": "Kuch / mustahkamlik"},
+{"word": "Structure", "translation": "Tuzilma"},
+{"word": "Support", "translation": "Qo‘llab-quvvatlamoq"},
+{"word": "Theory", "translation": "Nazariya"},
+{"word": "Trend", "translation": "Yo‘nalish / tendentsiya"},
+{"word": "Value", "translation": "Qadriyat / qiymat"},
+{"word": "Variety", "translation": "Turfa / xilma-xillik"},
+{"word": "Waste", "translation": "Isrof qilmoq / chiqindi"},
+{"word": "Wealth", "translation": "Boylik"},
+{"word": "Whether", "translation": "Agar / yoki"},
+{"word": "Wisdom", "translation": "Donolik"},
+{"word": "Worth", "translation": "Arzimok / qiymat"},
+{"word": "Youth", "translation": "Yoshlar / yoshlik"},
+{"word": "Achieve", "translation": "Erishmoq"},
+{"word": "Analyze", "translation": "Tahlil qilmoq"},
+{"word": "Assume", "translation": "Faraz qilmoq"},
+{"word": "Compare", "translation": "Taqqoslamoq"},
+{"word": "Complain", "translation": "Shikoyat qilmoq"},
+{"word": "Contribute", "translation": "Hissa qo‘shmoq"},
+{"word": "Encourage", "translation": "Rag‘batlantirmoq"},
+{"word": "Establish", "translation": "Tashkil etmoq"},
+{"word": "Explore", "translation": "O‘rganmoq / tadqiq qilmoq"},
+{"word": "Gain", "translation": "Qo‘lga kiritmoq"},
+{"word": "Handle", "translation": "Boshqarmoq / hal qilmoq"},
+{"word": "Indicate", "translation": "Ko‘rsatmoq / belgilamoq"},
+{"word": "Maintain", "translation": "Ushlab turmoq / saqlamoq"},
+{"word": "Mention", "translation": "Eslatmoq / tilga olmoq"},
+{"word": "Persuade", "translation": "Ko‘ndirmoq"},
+{"word": "Prevent", "translation": "Oldini olmoq"},
+{"word": "Prove", "translation": "Isbotlamoq"},
+{"word": "Realize", "translation": "Tushunmoq / anglamoq"},
+{"word": "Recommend", "translation": "Maslahat bermoq"},
+{"word": "Require", "translation": "Zarur bo‘lmoq"},
+{"word": "Suggest", "translation": "Tavsiya qilmoq / taklif qilmoq"},
+{"word": "Warn", "translation": "Ogohlantirmoq"},
+            {"word": "Communication", "translation": "Muloqot"},
+        ],
+    },
+    "german": {
+        "A1": [
+            {"word": "Hallo", "translation": "Salom"},
+            {"word": "Danke", "translation": "Rahmat"},
+            {"word": "Bitte", "translation": "Iltimos"},
+{"word": "Nein", "translation": "Yo‘q"},
+{"word": "Guten Morgen", "translation": "Xayrli tong"},
+{"word": "Guten Abend", "translation": "Xayrli kech"},
+{"word": "Wie geht’s?", "translation": "Qandaysiz?"},
+{"word": "Gut", "translation": "Yaxshi"},
+{"word": "Schlecht", "translation": "Yomon"},
+{"word": "Entschuldigung", "translation": "Kechirasiz"},
+{"word": "Ich", "translation": "Men"},
+{"word": "Du", "translation": "Sen"},
+{"word": "Er", "translation": "U (erkak)"},
+{"word": "Sie", "translation": "U (ayol) / Siz"},
+{"word": "Wir", "translation": "Biz"},
+{"word": "Ihr", "translation": "Sizlar"},
+{"word": "Essen", "translation": "Ovqatlanmoq"},
+{"word": "Trinken", "translation": "Ichmoq"},
+{"word": "Haus", "translation": "Uy"},
+{"word": "Wohnung", "translation": "Kvartira"},
+{"word": "Freund", "translation": "Do‘st"},
+{"word": "Familie", "translation": "Oila"},
+{"word": "Kind", "translation": "Bola"},
+{"word": "Mutter", "translation": "Ona"},
+{"word": "Vater", "translation": "Ota"},
+{"word": "Bruder", "translation": "Aka / Uka"},
+{"word": "Schwester", "translation": "Opa / Singil"},
+{"word": "Lehrer", "translation": "O‘qituvchi"},
+{"word": "Schule", "translation": "Maktab"},
+{"word": "Arbeiten", "translation": "Ishlamoq"},
+{"word": "Lernen", "translation": "O‘rganmoq"},
+{"word": "Lesen", "translation": "O‘qimoq"},
+{"word": "Schreiben", "translation": "Yozmoq"},
+{"word": "Sprechen", "translation": "Gapirmoq"},
+{"word": "Hören", "translation": "Eshitmoq"},
+{"word": "Sehen", "translation": "Ko‘rmoq"},
+{"word": "Kommen", "translation": "Kelmoq"},
+{"word": "Gehen", "translation": "Bormoq"},
+{"word": "Machen", "translation": "Qilmoq"},
+{"word": "Haben", "translation": "Ega bo‘lmoq"},
+{"word": "Sein", "translation": "Bo‘lmoq"},
+{"word": "Wohnen", "translation": "Turmoq"},
+{"word": "Leben", "translation": "Yashamoq"},
+{"word": "Auto", "translation": "Mashina"},
+{"word": "Bus", "translation": "Avtobus"},
+{"word": "Zug", "translation": "Poyezd"},
+{"word": "Straße", "translation": "Ko‘cha"},
+{"word": "Stadt", "translation": "Shahar"},
+{"word": "Land", "translation": "Mamlakat"},
+{"word": "Platz", "translation": "Joy / Maydon"},
+{"word": "Tag", "translation": "Kun"},
+{"word": "Nacht", "translation": "Tun"},
+{"word": "Heute", "translation": "Bugun"},
+{"word": "Morgen", "translation": "Ertaga"},
+{"word": "Gestern", "translation": "Kecha"},
+{"word": "Zeit", "translation": "Vaqt"},
+{"word": "Uhr", "translation": "Soat"},
+{"word": "Frühstück", "translation": "Nonushta"},
+{"word": "Mittagessen", "translation": "Tushlik"},
+{"word": "Abendessen", "translation": "Kechki ovqat"},
+{"word": "Brot", "translation": "Non"},
+{"word": "Wasser", "translation": "Suv"},
+{"word": "Kaffee", "translation": "Kofe"},
+{"word": "Tee", "translation": "Choy"},
+{"word": "Milch", "translation": "Sut"},
+{"word": "Apfel", "translation": "Olma"},
+{"word": "Banane", "translation": "Banan"},
+{"word": "Fisch", "translation": "Baliq"},
+{"word": "Fleisch", "translation": "Go‘sht"},
+{"word": "Käse", "translation": "Pishloq"},
+{"word": "Ei", "translation": "Tuxum"},
+{"word": "Handy", "translation": "Telefon"},
+{"word": "Buch", "translation": "Kitob"},
+{"word": "Stuhl", "translation": "Stul"},
+{"word": "Tisch", "translation": "Stol"},
+{"word": "Fenster", "translation": "Deraza"},
+{"word": "Tür", "translation": "Eshik"},
+{"word": "Bett", "translation": "Krovat"},
+{"word": "Zimmer", "translation": "Xona"},
+{"word": "Küche", "translation": "Oshxona"},
+{"word": "Bad", "translation": "Vanna / Hojatxona"},
+{"word": "Licht", "translation": "Chiroq"},
+{"word": "Geld", "translation": "Pul"},
+{"word": "Bank", "translation": "Bank"},
+{"word": "Arzt", "translation": "Shifokor"},
+{"word": "Krankenhaus", "translation": "Kasalxona"},
+{"word": "Apotheke", "translation": "Dorixona"},
+{"word": "Polizei", "translation": "Politsiya"},
+{"word": "Supermarkt", "translation": "Do‘kon"},
+{"word": "Arbeiten", "translation": "Ishlamoq"},
+{"word": "Kaufen", "translation": "Sotib olmoq"},
+{"word": "Verkaufen", "translation": "Sotmoq"},
+{"word": "Kosten", "translation": "Narxi bo‘lmoq"},
+{"word": "Billig", "translation": "Arzon"},
+{"word": "Teuer", "translation": "Qimmat"},
+{"word": "Groß", "translation": "Katta"},
+{"word": "Klein", "translation": "Kichik"},
+{"word": "Alt", "translation": "Eski / Qari"},
+{"word": "Neu", "translation": "Yangi"},
+{"word": "Schön", "translation": "Chiroyli"},
+{"word": "Gut", "translation": "Yaxshi"},
+{"word": "Langsam", "translation": "Sekin"},
+{"word": "Schnell", "translation": "Tez"},
+            {"word": "Tschüss", "translation": "Xayr"},
+            {"word": "Ja", "translation": "Ha"},
+        ],
+        "A2": [
+            {"word": "Manchmal", "translation": "Ba'zan"},
+            {"word": "Zusammen", "translation": "Birgalikda"},
+            {"word": "Weil", "translation": "Chunki"},
+            {"word": "Wichtig", "translation": "Muhim"},
+           {"word": "weil", "translation": "chunki"},
+{"word": "aber", "translation": "lekin"},
+{"word": "oder", "translation": "yoki"},
+{"word": "dass", "translation": "deb"},
+{"word": "wenn", "translation": "agar"},
+{"word": "vielleicht", "translation": "balki"},
+{"word": "immer", "translation": "doimo"},
+{"word": "manchmal", "translation": "ba’zida"},
+{"word": "oft", "translation": "tez-tez"},
+{"word": "selten", "translation": "kamdan-kam"},
+{"word": "nie", "translation": "hech qachon"},
+{"word": "schon", "translation": "allaqachon"},
+{"word": "noch", "translation": "hali"},
+{"word": "später", "translation": "keyinroq"},
+{"word": "früh", "translation": "ertalab / erta"},
+{"word": "gestern", "translation": "kecha"},
+{"word": "morgen", "translation": "ertaga"},
+{"word": "heute Abend", "translation": "bugun kechqurun"},
+{"word": "letzte Woche", "translation": "o‘tgan hafta"},
+{"word": "nächste Woche", "translation": "keyingi hafta"},
+{"word": "Montag", "translation": "dushanba"},
+{"word": "Dienstag", "translation": "seshanba"},
+{"word": "Mittwoch", "translation": "chorshanba"},
+{"word": "Donnerstag", "translation": "payshanba"},
+{"word": "Freitag", "translation": "juma"},
+{"word": "Samstag", "translation": "shanba"},
+{"word": "Sonntag", "translation": "yakshanba"},
+{"word": "Januar", "translation": "yanvar"},
+{"word": "Februar", "translation": "fevral"},
+{"word": "März", "translation": "mart"},
+{"word": "April", "translation": "aprel"},
+{"word": "Mai", "translation": "may"},
+{"word": "Juni", "translation": "iyun"},
+{"word": "Juli", "translation": "iyul"},
+{"word": "August", "translation": "avgust"},
+{"word": "September", "translation": "sentyabr"},
+{"word": "Oktober", "translation": "oktyabr"},
+{"word": "November", "translation": "noyabr"},
+{"word": "Dezember", "translation": "dekabr"},
+{"word": "arbeiten", "translation": "ishlamoq"},
+{"word": "studieren", "translation": "o‘qimoq (universitetda)"},
+{"word": "reisen", "translation": "sayohat qilmoq"},
+{"word": "spielen", "translation": "o‘ynamoq"},
+{"word": "tanzen", "translation": "raqsga tushmoq"},
+{"word": "laufen", "translation": "yugurmoq"},
+{"word": "schwimmen", "translation": "suzmoq"},
+{"word": "fahren", "translation": "haydamoq / yurmoq"},
+{"word": "bleiben", "translation": "qolmoq"},
+{"word": "besuchen", "translation": "tashrif buyurmoq"},
+{"word": "helfen", "translation": "yordam bermoq"},
+{"word": "brauchen", "translation": "kerak bo‘lmoq"},
+{"word": "vergessen", "translation": "unutmoq"},
+{"word": "denken", "translation": "o‘ylamoq"},
+{"word": "wissen", "translation": "bilmoq"},
+{"word": "kennen", "translation": "tanimoq / bilmoq"},
+{"word": "fragen", "translation": "so‘ramoq"},
+{"word": "antworten", "translation": "javob bermoq"},
+{"word": "beginnen", "translation": "boshlamoq"},
+{"word": "enden", "translation": "tugamoq"},
+{"word": "bringen", "translation": "olib kelmoq"},
+{"word": "nehmen", "translation": "olmoq"},
+{"word": "geben", "translation": "bermoq"},
+{"word": "finden", "translation": "topmoq"},
+{"word": "suchen", "translation": "izlamoq"},
+{"word": "zeigen", "translation": "ko‘rsatmoq"},
+{"word": "sitzen", "translation": "o‘tirmoq"},
+{"word": "stehen", "translation": "turmoq"},
+{"word": "liegen", "translation": "yotmoq"},
+{"word": "laufen", "translation": "yugurmoq"},
+{"word": "warten", "translation": "kutmoq"},
+{"word": "öffnen", "translation": "ochmoq"},
+{"word": "schließen", "translation": "yopmoq"},
+{"word": "putzen", "translation": "tozalamoq"},
+{"word": "kochen", "translation": "ovqat pishirmoq"},
+{"word": "verkaufen", "translation": "sotmoq"},
+{"word": "kaufen", "translation": "sotib olmoq"},
+{"word": "zahlen", "translation": "to‘lamoq"},
+{"word": "verdienen", "translation": "topmoq (pul)"},
+{"word": "arbeiten gehen", "translation": "ishga bormoq"},
+{"word": "zur Schule gehen", "translation": "maktabga bormoq"},
+{"word": "nach Hause gehen", "translation": "uyga bormoq"},
+{"word": "aufstehen", "translation": "uyg‘onmoq"},
+{"word": "schlafen gehen", "translation": "uxlashga yotmoq"},
+{"word": "sich waschen", "translation": "yuvinmoq"},
+{"word": "sich anziehen", "translation": "kiyinmoq"},
+{"word": "frühstücken", "translation": "nonushta qilmoq"},
+{"word": "Mittag essen", "translation": "tushlik qilmoq"},
+{"word": "Abend essen", "translation": "kechki ovqat qilmoq"},
+{"word": "das Wetter", "translation": "ob-havo"},
+{"word": "die Sonne", "translation": "quyosh"},
+{"word": "der Regen", "translation": "yomg‘ir"},
+{"word": "der Schnee", "translation": "qor"},
+{"word": "der Wind", "translation": "shamol"},
+{"word": "warm", "translation": "iliq"},
+{"word": "kalt", "translation": "sovuq"},
+{"word": "heiß", "translation": "issiq"},
+{"word": "freundlich", "translation": "do‘stona"},
+{"word": "glücklich", "translation": "baxtli"},
+{"word": "traurig", "translation": "xafalik"},
+{"word": "gesund", "translation": "sog‘lom"},
+{"word": "krank", "translation": "kasal"},
+{"word": "müde", "translation": "charchagan"},
+{"word": "bereit", "translation": "tayyor"},
+{"word": "fertig", "translation": "tayyor / tugagan"},
+{"word": "richtig", "translation": "to‘g‘ri"},
+{"word": "falsch", "translation": "noto‘g‘ri"},
+            {"word": "Reise", "translation": "Sayohat"},
+        ],
+        "B1": [
+            {"word": "Verbessern", "translation": "Yaxshilamoq"},
+            {"word": "Erfahrung", "translation": "Tajriba"},
+            {"word": "Möglichkeit", "translation": "Imkoniyat"},
+            {"word": "arbeiten", "translation": "ishlamoq"},
+{"word": "studieren", "translation": "o‘qimoq (universitetda)"},
+{"word": "verdienen", "translation": "pul ishlamoq"},
+{"word": "bezahlen", "translation": "to‘lamoq"},
+{"word": "beginnen", "translation": "boshlamoq"},
+{"word": "beenden", "translation": "tugatmoq"},
+{"word": "erklären", "translation": "tushuntirmoq"},
+{"word": "vergessen", "translation": "unutmoq"},
+{"word": "erinnern", "translation": "eslamoq"},
+{"word": "besuchen", "translation": "tashrif buyurmoq"},
+{"word": "versuchen", "translation": "urinib ko‘rmoq"},
+{"word": "brauchen", "translation": "kerak bo‘lmoq"},
+{"word": "hoffen", "translation": "umid qilmoq"},
+{"word": "glauben", "translation": "ishonmoq"},
+{"word": "warten", "translation": "kutmoq"},
+{"word": "verlieren", "translation": "yo‘qotmoq"},
+{"word": "finden", "translation": "topmoq"},
+{"word": "gewinnen", "translation": "yutmoq"},
+{"word": "helfen", "translation": "yordam bermoq"},
+{"word": "reisen", "translation": "sayohat qilmoq"},
+{"word": "erleben", "translation": "boshdan kechirmoq"},
+{"word": "verglichen", "translation": "taqqoslamoq"},
+{"word": "probieren", "translation": "sinab ko‘rmoq"},
+{"word": "beschreiben", "translation": "tasvirlab bermoq"},
+{"word": "entscheiden", "translation": "qaror qilmoq"},
+{"word": "wählen", "translation": "tanlamoq"},
+{"word": "planen", "translation": "rejalashtirmoq"},
+{"word": "organisieren", "translation": "tashkil qilmoq"},
+{"word": "vorbereiten", "translation": "tayyorlamoq"},
+{"word": "vergessen", "translation": "unutmoq"},
+{"word": "sich kümmern", "translation": "g‘amxo‘rlik qilmoq"},
+{"word": "sich freuen", "translation": "xursand bo‘lmoq"},
+{"word": "sich interessieren", "translation": "qiziqmoq"},
+{"word": "sich erinnern", "translation": "eslamoq"},
+{"word": "sich vorstellen", "translation": "tasavvur qilmoq / o‘zini tanishtirmoq"},
+{"word": "funktionieren", "translation": "ishlamoq (moslama haqida)"},
+{"word": "reparieren", "translation": "ta’mirlamoq"},
+{"word": "erlauben", "translation": "ruxsat bermoq"},
+{"word": "verbieten", "translation": "taqiqlamoq"},
+{"word": "verstehen", "translation": "tushunmoq"},
+{"word": "erkennen", "translation": "tanimoq"},
+{"word": "bedeuten", "translation": "ma’noga ega bo‘lmoq"},
+{"word": "benutzen", "translation": "foydalanmoq"},
+{"word": "erreichen", "translation": "yetmoq / erishmoq"},
+{"word": "feiern", "translation": "bayram qilmoq"},
+{"word": "denken", "translation": "o‘ylamoq"},
+{"word": "meinen", "translation": "nazoratda tutmoq / o‘ylamoq"},
+{"word": "glauben", "translation": "ishonmoq"},
+{"word": "antworten", "translation": "javob bermoq"},
+{"word": "fragen", "translation": "so‘ramoq"},
+{"word": "erklären", "translation": "tushuntirmoq"},
+{"word": "reden", "translation": "gaplashmoq"},
+{"word": "besprechen", "translation": "muhokama qilmoq"},
+{"word": "erzählen", "translation": "so‘zlab bermoq"},
+{"word": "beschweren", "translation": "shikoyat qilmoq"},
+{"word": "entschuldigen", "translation": "uzr so‘ramoq"},
+{"word": "anrufen", "translation": "qo‘ng‘iroq qilmoq"},
+{"word": "mitnehmen", "translation": "olib ketmoq"},
+{"word": "zurückkommen", "translation": "qaytib kelmoq"},
+{"word": "umziehen", "translation": "ko‘chmoq (uyini o‘zgartirmoq)"},
+{"word": "aufstehen", "translation": "turmoq (o‘rnidan)"},
+{"word": "einschlafen", "translation": "uxlab qolmoq"},
+{"word": "aufwachen", "translation": "uyg‘onmoq"},
+{"word": "vorstellen", "translation": "tanishtirmoq"},
+{"word": "bedeuten", "translation": "anglatmoq"},
+{"word": "funktionieren", "translation": "ishlamoq (narsa haqida)"},
+{"word": "beenden", "translation": "yakunlamoq"},
+{"word": "erreichen", "translation": "yetmoq / qo‘lga kiritmoq"},
+{"word": "verbessern", "translation": "yaxshilamoq"},
+{"word": "trainieren", "translation": "mashq qilmoq"},
+{"word": "untersuchen", "translation": "tekshirmoq"},
+{"word": "erfinden", "translation": "ixtiro qilmoq"},
+{"word": "entwickeln", "translation": "rivojlantirmoq"},
+{"word": "vergleichen", "translation": "taqqoslamoq"},
+{"word": "verändern", "translation": "o‘zgartirmoq"},
+{"word": "versprechen", "translation": "va’da bermoq"},
+{"word": "erlauben", "translation": "ruxsat bermoq"},
+{"word": "verzeihen", "translation": "kechirmoq"},
+{"word": "unterstützen", "translation": "qo‘llab-quvvatlamoq"},
+{"word": "überraschen", "translation": "ajablantirmoq"},
+{"word": "sich benehmen", "translation": "o‘zini tutmoq"},
+{"word": "sich ändern", "translation": "o‘zgarib qolmoq"},
+{"word": "sich entwickeln", "translation": "rivojlanmoq"},
+{"word": "sich konzentrieren", "translation": "diqqatni jamlamoq"},
+{"word": "sich bemühen", "translation": "harakat qilmoq"},
+{"word": "sich entscheiden", "translation": "qaror qilmoq"},
+{"word": "sich vorbereiten", "translation": "tayyorlanmoq"},
+{"word": "sich bewerben", "translation": "ishga ariza topshirmoq"},
+{"word": "sich bedanken", "translation": "minnatdorchilik bildirmoq"},
+{"word": "sich verabreden", "translation": "uchrashuv belgilamoq"},
+            {"word": "Herausforderung", "translation": "Qiyinchilik"},
+            {"word": "Ziel", "translation": "Maqsad"},
+        ],
+        "B2": [
+            {"word": "Leistung", "translation": "Yutuq"},
+            {"word": "Motivation", "translation": "Rag‘bat"},
+            {"word": "Verantwortung", "translation": "Mas’uliyat"},
+       {"word": "analysieren", "translation": "tahlil qilmoq"},
+{"word": "argumentieren", "translation": "dalil keltirmoq"},
+{"word": "beeinflussen", "translation": "ta’sir ko‘rsatmoq"},
+{"word": "beobachten", "translation": "kuzatmoq"},
+{"word": "beschäftigen", "translation": "band qilmoq / shug‘ullanmoq"},
+{"word": "beurteilen", "translation": "baholamoq"},
+{"word": "darstellen", "translation": "tasvirlamoq / ifodalamoq"},
+{"word": "entstehen", "translation": "vujudga kelmoq"},
+{"word": "erhöhen", "translation": "ko‘paytirmoq / oshirmoq"},
+{"word": "reduzieren", "translation": "kamaytirmoq"},
+{"word": "erforschen", "translation": "o‘rganmoq / tadqiq qilmoq"},
+{"word": "beweisen", "translation": "isbotlamoq"},
+{"word": "erkennen", "translation": "tanimoq / anglamoq"},
+{"word": "vermeiden", "translation": "oldini olmoq / saqlanmoq"},
+{"word": "vermuten", "translation": "taxmin qilmoq"},
+{"word": "widersprechen", "translation": "qarshi chiqmoq"},
+{"word": "zustimmen", "translation": "rozilik bildirmoq"},
+{"word": "überzeugen", "translation": "ishontirmoq"},
+{"word": "behandeln", "translation": "muhokama qilmoq / muomala qilmoq"},
+{"word": "betonen", "translation": "urg‘u bermoq"},
+{"word": "bewerten", "translation": "baholamoq / qadrlamoq"},
+{"word": "reagieren", "translation": "javob qaytarmoq / munosabat bildirmoq"},
+{"word": "diskutieren", "translation": "munozara qilmoq"},
+{"word": "entsprechen", "translation": "mos kelmoq"},
+{"word": "herausfinden", "translation": "aniqlamoq"},
+{"word": "unterbrechen", "translation": "bo‘lmoq / to‘xtatmoq"},
+{"word": "zusammenfassen", "translation": "xulosa qilmoq / umumlashtirmoq"},
+{"word": "behalten", "translation": "eslab qolmoq / saqlamoq"},
+{"word": "verändern", "translation": "o‘zgartirmoq"},
+{"word": "verbessern", "translation": "takomillashtirmoq"},
+{"word": "veröffentlichen", "translation": "nashr etmoq"},
+{"word": "überprüfen", "translation": "tekshirib chiqmoq"},
+{"word": "entwickeln", "translation": "rivojlantirmoq"},
+{"word": "erreichen", "translation": "erishmoq"},
+{"word": "bewältigen", "translation": "yengmoq / uddalamoq"},
+{"word": "beobachten", "translation": "kuzatmoq"},
+{"word": "herstellen", "translation": "ishlab chiqmoq"},
+{"word": "verwenden", "translation": "foydalanmoq"},
+{"word": "austauschen", "translation": "fikr almashmoq"},
+{"word": "sich äußern", "translation": "fikr bildirmoq"},
+{"word": "sich verhalten", "translation": "o‘zini tutmoq"},
+{"word": "sich befinden", "translation": "joylashmoq / bo‘lmoq"},
+{"word": "sich beschäftigen", "translation": "bir ish bilan shug‘ullanmoq"},
+{"word": "sich bemühen", "translation": "harakat qilmoq"},
+{"word": "sich lohnen", "translation": "arzimoq / foydali bo‘lmoq"},
+{"word": "sich eignen", "translation": "mos bo‘lmoq"},
+{"word": "sich entscheiden", "translation": "qaror qabul qilmoq"},
+{"word": "sich verändern", "translation": "o‘zgarib qolmoq"},
+{"word": "sich vorstellen", "translation": "tasavvur qilmoq / tanishtirmoq"},
+{"word": "sich entwickeln", "translation": "rivojlanmoq"},
+{"word": "beeinträchtigen", "translation": "salbiy ta’sir ko‘rsatmoq"},
+{"word": "übertragen", "translation": "uzatmoq / tarjima qilmoq"},
+{"word": "verfolgen", "translation": "kuzatib bormoq"},
+{"word": "bezeichnen", "translation": "belgilamoq / atamoq"},
+{"word": "entdecken", "translation": "kashf qilmoq"},
+{"word": "wahrnehmen", "translation": "sezmoq / idrok etmoq"},
+{"word": "gestalten", "translation": "shakllantirmoq"},
+{"word": "erzeugen", "translation": "yaratmoq / hosil qilmoq"},
+{"word": "überleben", "translation": "omonda qolmoq"},
+{"word": "beobachten", "translation": "kuzatmoq"},
+{"word": "bewahren", "translation": "saqlamoq / asramoq"},
+{"word": "verschwinden", "translation": "yo‘qolmoq"},
+{"word": "entfernen", "translation": "olib tashlamoq"},
+{"word": "verbinden", "translation": "bog‘lamoq"},
+{"word": "bestätigen", "translation": "tasdiqlamoq"},
+{"word": "bevorzugen", "translation": "afzal ko‘rmoq"},
+{"word": "verlangen", "translation": "talab qilmoq"},
+{"word": "unterstützen", "translation": "qo‘llab-quvvatlamoq"},
+{"word": "überraschen", "translation": "hayratga solmoq"},
+{"word": "widerspiegeln", "translation": "aks ettirmoq"},
+{"word": "aufzeigen", "translation": "ko‘rsatmoq / aniqlashtirmoq"},
+{"word": "darlegen", "translation": "tushuntirib bermoq"},
+{"word": "vorlegen", "translation": "taqdim etmoq"},
+{"word": "beitragen", "translation": "hissa qo‘shmoq"},
+{"word": "zuständig sein", "translation": "mas’ul bo‘lmoq"},
+{"word": "abhängen von", "translation": "bog‘liq bo‘lmoq"},
+{"word": "bestehen aus", "translation": "tarkib topmoq"},
+{"word": "sich befassen mit", "translation": "shug‘ullanmoq"},
+{"word": "sich auseinandersetzen mit", "translation": "chuqur o‘rganmoq"},
+{"word": "sich durchsetzen", "translation": "o‘zini o‘tkazmoq"},
+{"word": "sich verändern", "translation": "o‘zgarmoq"},
+{"word": "sich entwickeln", "translation": "rivojlanmoq"},
+{"word": "beeinflussen", "translation": "ta’sir ko‘rsatmoq"},
+{"word": "wiederholen", "translation": "takrorlamoq"},
+{"word": "zusammenarbeiten", "translation": "hamkorlik qilmoq"},
+{"word": "darüber hinaus", "translation": "undan tashqari"},
+            {"word": "Selbstvertrauen", "translation": "Ishonch"},
+            {"word": "Kommunikation", "translation": "Muloqot"},
+        ],
+    },
+}
+
+motivations = [
+    "Har bir yangi so‘z – yangi imkoniyat!",
+    "Bugun o‘rgan, ertaga foydasini ko‘rasan.",
+    "Harakatni to‘xtatma!",
+    "So‘zlar kuchdir — ularni o‘rgan!",
+    "Til o‘rganish – eshiklarni ochadi.",
+]
+
+users = {}
+
+# 📂 Ma’lumotni yuklash
+def load_data():
+    global users
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            users = json.load(f)
+    except FileNotFoundError:
+        users = {}
+
+# 💾 Ma’lumotni saqlash
+def save_data():
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(users, f, indent=2, ensure_ascii=False)
+
+
+# ---------------------------
+# 🔹 /start komandasi
+# ---------------------------
+@dp.message_handler(commands=["start"])
+async def start_cmd(message: types.Message):
+    user_id = str(message.from_user.id)
+    users[user_id] = users.get(user_id, {
+        "language": None,
+        "level": None,
+        "daily": False,
+        "score": 0,
+    })
+    save_data()
+
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(
+        InlineKeyboardButton("🇬🇧 English", callback_data="lang_english"),
+        InlineKeyboardButton("🇩🇪 Deutsch", callback_data="lang_german")
+    )
+    await message.answer(
+        "👋 Salom! Tilni tanlang va o‘rganishni boshlang:",
+        reply_markup=kb
+    )
+
+# ---------------------------
+# 🔹 Til tanlash
+# ---------------------------
+@dp.callback_query_handler(lambda c: c.data.startswith("lang_"))
+async def select_lang(callback: types.CallbackQuery):
+    user_id = str(callback.from_user.id)
+    lang = callback.data.split("_")[1]
+    users[user_id]["language"] = lang
+    save_data()
+
+    kb = InlineKeyboardMarkup(row_width=2)
+    for lvl in ["A1", "A2", "B1", "B2"]:
+        kb.add(InlineKeyboardButton(lvl, callback_data=f"level_{lvl}"))
+    kb.add(InlineKeyboardButton("⬅️ Ortga", callback_data="back_start"))
+
+    await callback.message.edit_text(
+        f"🇬🇧🇩🇪 Siz {lang.title()} tilini tanladingiz.\nDarajani tanlang:",
+        reply_markup=kb
+    )
+
+# ---------------------------
+# 🔹 Daraja tanlash
+# ---------------------------
+@dp.callback_query_handler(lambda c: c.data.startswith("level_"))
+async def set_level(callback: types.CallbackQuery):
+    user_id = str(callback.from_user.id)
+    level = callback.data.split("_")[1]
+    users[user_id]["level"] = level
+    save_data()
+
+    kb = InlineKeyboardMarkup(row_width=2)
+    kb.add(
+        InlineKeyboardButton("🚀 Start daily", callback_data="daily_on"),
+        InlineKeyboardButton("❌ Stop daily", callback_data="daily_off"),
+    )
+    kb.add(InlineKeyboardButton("⬅️ Ortga", callback_data="back_lang"))
+
+    await callback.message.edit_text(
+        f"✅ Daraja tanlandi: {level}\n\nEndi quyidagilardan birini tanlang:",
+        reply_markup=kb
+    )
+
+# ---------------------------
+# 🔹 Kunlik darslarni yoqish/o‘chirish
+# ---------------------------
+@dp.callback_query_handler(lambda c: c.data in ["daily_on", "daily_off"])
+async def toggle_daily(callback: types.CallbackQuery):
+    user_id = str(callback.from_user.id)
+    users[user_id]["daily"] = callback.data == "daily_on"
+    save_data()
+    status = "yoqildi ✅" if callback.data == "daily_on" else "o‘chirildi ❌"
+    await callback.message.edit_text(f"📚 Kunlik darslar {status}")
+
+# ---------------------------
+# 🔹 So‘zlarni yuborish
+# ---------------------------
+async def send_daily_words():
+    for user_id, info in users.items():
+        if info.get("daily"):
+            lang, level = info["language"], info["level"]
+            if not lang or not level:
+                continue
+            words = lessons[lang][level]
+            text = f"📚 {lang.title()} – {level} daraja so‘zlar:\n\n"
+            for w in words:
+                text += f"🔹 {w['word']} — {w['translation']}\n"
+            kb = InlineKeyboardMarkup().add(
+                InlineKeyboardButton("✅ Yod oldim", callback_data="learned")
+            )
+            try:
+                await bot.send_message(user_id, text, reply_markup=kb)
+            except:
+                continue
+
+# ---------------------------
+# 🔹 Yod oldim — ball qo‘shish
+# ---------------------------
+@dp.callback_query_handler(lambda c: c.data == "learned")
+async def learned(callback: types.CallbackQuery):
+    user_id = str(callback.from_user.id)
+    users[user_id]["score"] = users[user_id].get("score", 0) + 5
+    save_data()
+    await callback.answer("🎯 Ajoyib! Sizga 5 ball qo‘shildi.")
+
+# ---------------------------
+# 🔹 Motivatsion xabarlar
+# ---------------------------
+async def broadcast_motivational():
+    msg = f"💭 {choice(motivations)}"
+    for user_id in users:
+        try:
+            await bot.send_message(user_id, msg)
+        except:
+            continue
+
+# ---------------------------
+# 🔹 TOP 10
+# ---------------------------
+async def broadcast_top10():
+    sorted_users = sorted(users.items(), key=lambda x: x[1].get("score", 0), reverse=True)
+    text = "🏆 Eng faol 10 ta foydalanuvchi:\n\n"
+    for i, (uid, info) in enumerate(sorted_users[:10], 1):
+        text += f"{i}. {uid} — {info.get('score', 0)} ball\n"
+    for uid in users:
+        try:
+            await bot.send_message(uid, text)
+        except:
+            continue
+
+# ---------------------------
+# 🔹 Ishlarni rejalashtirish
+# ---------------------------
+def schedule_jobs():
+    scheduler = AsyncIOScheduler(timezone=TASHKENT)
+    scheduler.add_job(send_daily_words, "cron", hour=9)
+    scheduler.add_job(send_daily_words, "cron", hour=15)
+    scheduler.add_job(send_daily_words, "cron", hour=20)
+    scheduler.add_job(broadcast_motivational, "cron", hour=10)
+    scheduler.add_job(broadcast_motivational, "cron", hour=18)
+    scheduler.add_job(broadcast_top10, "cron", hour=21)
+    scheduler.start()
+
+# ---------------------------
+# 🔹 /profile komandasi
+# ---------------------------
+@dp.message_handler(commands=["profile"])
+async def profile(message: types.Message):
+    uid = str(message.from_user.id)
+    u = users.get(uid)
+    if not u:
+        await message.answer("Siz ro‘yxatdan o‘tmagansiz. /start ni bosing.")
+        return
+    await message.answer(
+        f"👤 Profil:\n"
+        f"Til: {u.get('language')}\n"
+        f"Daraja: {u.get('level')}\n"
+        f"Kunlik so‘zlar: {'✅ yoqilgan' if u.get('daily') else '❌ o‘chirilgan'}\n"
+        f"Ball: {u.get('score', 0)}"
+    )
+
+# ---------------------------
+# 🔹 Asosiy ishga tushirish
+# ---------------------------
+async def main():
+    load_data()
+    schedule_jobs()
+    print("✅ Bot ishga tushdi...")
+    await dp.start_polling()
+
+if __name__ == "__main__":
+    asyncio.run(main())
